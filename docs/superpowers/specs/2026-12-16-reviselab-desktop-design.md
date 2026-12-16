@@ -41,6 +41,32 @@ Screenshots: see `docs/reference/reviselab-home-*.png`; the user's desktop: `doc
 5. Stays correct by itself: adding/removing a desktop item or installing an app updates the
    stars without a restart.
 
+6. It is there the moment the user unlocks the laptop. It starts with Windows; on every
+   unlock (and wake from sleep) it plays a short arrival animation and is fully interactive
+   straight away. Windows' own static wallpaper is set to a still frame of the same scene,
+   so the few seconds before the app starts after a fresh boot look the same and nothing
+   flashes.
+
+## The user's laptop
+
+ASUS Zenbook 14 UM3406GA: AMD Ryzen AI 300-series chip with integrated Radeon graphics only
+(no separate gaming GPU). So:
+
+- Games and the scene share one GPU, which makes the idle and pause rules below essential.
+- The screen is not 4K. "4K sharp" means: rendered at the panel's native resolution and
+  scaling (read at start-up), never upscaled or blurry. The 4K screenshot tests still apply
+  so it stays sharp if an external 4K monitor is ever used.
+- Frame budget is the panel's refresh rate (read at start-up). Effects must be sized for an
+  integrated GPU: lensing and bloom at reduced internal resolution from the start.
+- Battery matters on a thin laptop: battery saver cap on by default when unplugged.
+
+## How the builder works on the laptop
+
+The user is connecting the laptop to the build session through Remote Control (Claude
+desktop app). The builder installs, runs and tests on the laptop directly, including
+start-up, unlock, launching apps and pausing for games. The user does not set anything up
+by hand except hiding the Windows desktop icons, which the app can also do from the tray.
+
 ## Non-goals (v1)
 
 - More than one monitor (primary monitor only).
