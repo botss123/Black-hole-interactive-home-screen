@@ -1,0 +1,60 @@
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: #0b0e0c;
+  user-select: none; -webkit-user-select: none;
+  cursor: default;
+  font-family: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+  color: #e9ece9;
+}
+#scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+#labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+
+/* labels: --u is the UI scale (viewport height / 1080), set by the scene */
+#labels { --u: 1; }
+.star-label {
+  position: absolute; left: 0; top: 0;
+  font-size: calc(11.5px * var(--u));
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: rgba(226, 232, 226, 0.66);
+  white-space: nowrap;
+  text-shadow: 0 0 calc(6px * var(--u)) rgba(5, 8, 6, 0.95), 0 0 2px rgba(5, 8, 6, 0.9);
+  opacity: 0;
+  transition: opacity 260ms ease;
+  will-change: transform, opacity;
+}
+.star-label.on { opacity: 1; }
+
+.star-card {
+  position: absolute; left: 0; top: 0;
+  display: flex; align-items: center; gap: calc(12px * var(--u));
+  padding: calc(10px * var(--u)) calc(16px * var(--u)) calc(10px * var(--u)) calc(10px * var(--u));
+  border-radius: calc(14px * var(--u));
+  background: rgba(12, 16, 14, 0.72);
+  border: 1px solid rgba(243, 215, 156, 0.16);
+  box-shadow: 0 calc(10px * var(--u)) calc(30px * var(--u)) rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity 180ms ease;
+  will-change: transform, opacity;
+  max-width: calc(340px * var(--u));
+}
+.star-card.on { opacity: 1; }
+.star-card-icon {
+  width: calc(48px * var(--u)); height: calc(48px * var(--u)); flex: none;
+  display: grid; place-items: center;
+  color: #e3bf7e;
+  border-radius: calc(10px * var(--u));
+  background: rgba(243, 215, 156, 0.06);
+}
+.star-card-icon img { width: 100%; height: 100%; object-fit: contain; image-rendering: auto; }
+.star-card-icon svg { width: 62%; height: 62%; }
+.star-card-name {
+  font-size: calc(15px * var(--u)); font-weight: 600; color: #f1f3ef;
+  letter-spacing: -0.005em; line-height: 1.25;
+}
+.star-card-kind {
+  margin-top: calc(2px * var(--u));
+  font-size: calc(11px * var(--u)); letter-spacing: 0.14em; text-transform: uppercase;
+  color: rgba(214, 196, 160, 0.62);
+}

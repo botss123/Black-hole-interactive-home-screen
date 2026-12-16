@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ReviseLab Desktop</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Relative paths so the page also works from file:// in Electron. -->
+  <script type="importmap">
+    { "imports": {
+        "three": "../../node_modules/three/build/three.module.js",
+        "three/addons/": "../../node_modules/three/examples/jsm/"
+    } }
+  </script>
+  <link rel="stylesheet" href="./scene.css">
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <script type="module" src="./boot.js"></script>
+</body>
+</html>

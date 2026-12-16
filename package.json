@@ -8,7 +8,8 @@
   "scripts": {
     "test": "vitest run",
     "scene": "http-server -p 5173 -c-1 .",
-    "start": "electron src/main/main.js"
+    "start": "electron .",
+    "dist:win": "node scripts/fetch-koffi-win.js && electron-builder --win zip --x64 && node scripts/check-win-build.js"
   },
   "dependencies": {
     "koffi": "3.5",
@@ -20,5 +21,45 @@
     "electron-builder": "^26.18.0",
     "http-server": "^14.1.1",
     "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "app.reviselab.desktop",
+    "productName": "ReviseLab Desktop",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "package.json",
+      "src/main/**/*",
+      "src/shared/**/*",
+      "src/scene/**/*",
+      "src/search/**/*",
+      "!**/*.map",
+      "!node_modules/three/src/**",
+      "!node_modules/koffi/doc/**",
+      "!node_modules/@koromix/koffi-linux-*/**",
+      "!node_modules/uiohook-napi/prebuilds/{darwin,linux,win32-arm64}*/**",
+      "!node_modules/uiohook-napi/{libuiohook,src}/**",
+      "!node_modules/uiohook-napi/dist/*.node"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/koffi/**",
+      "node_modules/@koromix/koffi-win32-x64/**",
+      "node_modules/uiohook-napi/**",
+      "src/main/items/icon-helper.ps1"
+    ],
+    "npmRebuild": false,
+    "win": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    }
   }
 }
