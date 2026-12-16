@@ -58,3 +58,26 @@ html, body {
   font-size: calc(11px * var(--u)); letter-spacing: 0.14em; text-transform: uppercase;
   color: rgba(214, 196, 160, 0.62);
 }
+
+/* heading, in the site's style */
+#heading {
+  position: fixed;
+  left: calc(32px * var(--hu, 1)); top: calc(96px * var(--hu, 1));
+  pointer-events: none;
+  opacity: 0; transition: opacity 600ms ease 300ms;
+}
+#heading.on { opacity: 1; }
+#heading[hidden] { display: none; }
+#heading .eyebrow {
+  font-size: calc(11px * var(--hu, 1)); letter-spacing: 0.26em; text-transform: uppercase;
+  color: rgba(214, 220, 214, 0.62);
+}
+#heading h1 {
+  margin: calc(10px * var(--hu, 1)) 0 0;
+  font-size: calc(38px * var(--hu, 1)); font-weight: 700; letter-spacing: -0.025em; line-height: 1.1;
+  color: #f4f5f2;
+}
+#heading .counts {
+  margin: calc(12px * var(--hu, 1)) 0 0;
+  font-size: calc(14px * var(--hu, 1)); color: rgba(214, 220, 214, 0.6);
+}

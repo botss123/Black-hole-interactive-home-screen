@@ -82,6 +82,7 @@ async function main() {
   const { proc, url } = await startServer();
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   try {
+    await introAndSearch(browser, url);
     const sizes = quick ? [[1920, 1200]] : [[1920, 1200], [3840, 2160]];
     for (const [width, height] of sizes) {
       const { page, errors } = await openScene(browser, url, { width, height });
@@ -154,6 +155,84 @@ async function extraShots(page, width, height) {
   const launched = await page.evaluate(() => window.__bridge.launches.slice());
   if (!launched.includes(target.id)) fail('click did not launch ELDEN RING');
   await page.evaluate(() => window.__scene.release());
+  await page.waitForFunction(() => !window.__scene.launch, null, { timeout: 60000 });
+
+  // a broken target (steamapps): launch resolves {ok:false}, the star flashes red and returns
+  const proj = async (label) => page.evaluate((l) => {
+    const s = window.__scene;
+    const id = s.findByLabel(l).id;
+    return s.project().find((p) => p.id === id);
+  }, label);
+  const sa = await proj('steamapps');
+  await page.evaluate(() => window.__scene.holdAfterLaunch(0.6));
+  await page.mouse.move(sa.x, sa.y);
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.waitForFunction(() => window.__scene.held, null, { timeout: 60000 });
+  await page.waitForTimeout(800);
+  const failShot = path.join(outDir, `scene-${width}-fail.png`);
+  await page.screenshot({ path: failShot });
+  console.log('saved', path.relative(root, failShot));
+  const failed = await page.evaluate(() => window.__scene.launch && window.__scene.launch.failedAt !== null);
+  if (!failed) fail('steamapps launch did not register as failed');
+  await page.evaluate(() => window.__scene.release());
+  await page.waitForFunction(() => !window.__scene.launch, null, { timeout: 60000 });
+
+  // with Windows' own icons showing, star clicks open nothing
+  await page.evaluate(() => window.__bridge.emit('iconsHidden', false));
+  const before = await page.evaluate(() => window.__bridge.launches.length);
+  const er = await proj('ELDEN RING');
+  await page.mouse.move(er.x, er.y);
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.waitForTimeout(1500);
+  const after = await page.evaluate(() => window.__bridge.launches.length);
+  if (after !== before) fail('a star click launched while Windows icons were showing');
+  // a click on empty space opens nothing either
+  await page.evaluate(() => window.__bridge.emit('iconsHidden', true));
+  await page.mouse.move(40, height - 40);
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.waitForTimeout(800);
+  if ((await page.evaluate(() => window.__bridge.launches.length)) !== before) fail('a click on empty space launched something');
+
+  // idle: capped at about 15 fps
+  await page.evaluate(() => window.__bridge.emit('mode', 'idle'));
+  const i0 = await page.evaluate(() => window.__scene.frames);
+  await page.waitForTimeout(2000);
+  const i1 = await page.evaluate(() => window.__scene.frames);
+  console.log(`idle: ${i1 - i0} frames in 2 s (cap 15 fps)`);
+  if (i1 - i0 > 34) fail(`idle rendered ${i1 - i0} frames in 2 s`);
+  await page.evaluate(() => window.__bridge.emit('mode', 'full'));
+}
+
+/** The intro (packed cluster) frame and the search window. */
+async function introAndSearch(browser, url) {
+  const { page, errors } = await openScene(browser, url, { width: 1920, height: 1200 });
+  await page.evaluate(() => window.__scene.holdAt(0.7));
+  await page.waitForFunction(() => window.__scene.held, null, { timeout: 60000 });
+  await page.waitForTimeout(600);
+  const intro = path.join(outDir, 'scene-1920-intro.png');
+  await page.screenshot({ path: intro });
+  console.log('saved', path.relative(root, intro));
+  if (errors.length) fail(`intro: console errors:\n  ${errors.join('\n  ')}`);
+  await page.close();
+
+  const sp = await browser.newPage({ viewport: { width: 900, height: 620 } });
+  const serr = [];
+  sp.on('pageerror', (e) => serr.push(String(e)));
+  sp.on('console', (m) => { if (m.type() === 'error') serr.push(m.text()); });
+  await sp.goto(`${url}/src/search/search.html`);
+  await sp.waitForSelector('.sp-input');
+  await sp.keyboard.type('eld');
+  await sp.waitForSelector('.sp-item');
+  const first = await sp.textContent('.sp-item .sp-name');
+  if (first !== 'ELDEN RING') fail(`search: first result is ${first}`);
+  const shot = path.join(outDir, 'search.png');
+  await sp.screenshot({ path: shot });
+  console.log('saved', path.relative(root, shot));
+  if (serr.length) fail(`search: errors:\n  ${serr.join('\n  ')}`);
+  await sp.close();
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

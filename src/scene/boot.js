@@ -9,7 +9,29 @@ const canvas = document.getElementById('scene');
 const labels = document.getElementById('labels');
 const scene = new Scene(canvas, labels, { debug: { bloom: params.get('bloom') !== '0' } });
 
-bridge.onItems((items) => scene.setItems(items));
+// heading: "YOUR DESKTOP / Where to today?" with counts; off with ?heading=0 or onHeading(false)
+const heading = document.getElementById('heading');
+const headingAllowed = params.get('heading') !== '0';
+let headingWanted = true;
+const updateHeading = () => {
+  const show = headingAllowed && headingWanted;
+  heading.hidden = !show;
+  const u = Math.min(2.2, Math.max(0.7, window.innerHeight / 1080));
+  heading.style.setProperty('--hu', String(u));
+  requestAnimationFrame(() => {
+    heading.classList.toggle('on', show);
+    const r = heading.getBoundingClientRect();
+    scene.labels.setObstacles(show ? [{ x: r.left - 12, y: r.top - 12, w: r.width + 24, h: r.height + 24 }] : []);
+  });
+};
+bridge.onHeading?.((show) => { headingWanted = !!show; updateHeading(); });
+
+bridge.onItems((items) => {
+  scene.setItems(items);
+  document.getElementById('count-main').textContent = String(items.filter((i) => i.priority === 'main').length);
+  document.getElementById('count-outer').textContent = String(items.filter((i) => i.priority !== 'main').length);
+  updateHeading();
+});
 bridge.onMode((m) => scene.setMode(m));
 bridge.onPointer((e) => scene.pointer(e));
 bridge.onArrive(() => scene.arrive());
@@ -22,7 +44,7 @@ let resizeQueued = false;
 const onResize = () => {
   if (resizeQueued) return;
   resizeQueued = true;
-  requestAnimationFrame(() => { resizeQueued = false; scene.resize(); });
+  requestAnimationFrame(() => { resizeQueued = false; scene.resize(); updateHeading(); });
 };
 window.addEventListener('resize', onResize);
 // display scale changes (moving between 125 % / 150 % screens) also change devicePixelRatio

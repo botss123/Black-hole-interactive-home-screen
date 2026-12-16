@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Jump to anything</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { color-scheme: dark; }
+    html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+    body {
+      font-family: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+      color: #e9ece9; display: flex; justify-content: center; align-items: flex-start;
+    }
+    body.preview { background: radial-gradient(ellipse at 50% 40%, #121714, #0b0e0c 70%); padding-top: 18vh; }
+    #search {
+      width: min(560px, 100vw - 16px); margin-top: 8px;
+      background: rgba(13, 17, 15, 0.86);
+      border: 1px solid rgba(243, 215, 156, 0.16);
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+    }
+    .sp-bar { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+    .sp-icon { width: 20px; height: 20px; color: rgba(233, 236, 233, 0.7); flex: none; }
+    .sp-input {
+      flex: 1; background: none; border: 0; outline: 0; color: #f3f4f1;
+      font: inherit; font-size: 18px; letter-spacing: -0.005em;
+    }
+    .sp-input::placeholder { color: rgba(233, 236, 233, 0.5); }
+    kbd {
+      font: inherit; font-size: 11px; color: rgba(233, 236, 233, 0.6);
+      border: 1px solid rgba(233, 236, 233, 0.18); border-radius: 6px; padding: 1px 6px; margin-right: 4px;
+    }
+    .sp-results { list-style: none; margin: 0; padding: 0 8px; max-height: 0; transition: max-height 160ms ease; }
+    #search.has-results .sp-results { max-height: 480px; padding: 6px 8px 8px; border-top: 1px solid rgba(233, 236, 233, 0.07); }
+    .sp-item { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 10px; cursor: default; }
+    .sp-item.sel { background: rgba(243, 215, 156, 0.1); box-shadow: inset 0 0 0 1px rgba(243, 215, 156, 0.18); }
+    .sp-ico { width: 32px; height: 32px; flex: none; display: grid; place-items: center; color: #e3bf7e;
+      border-radius: 8px; background: rgba(243, 215, 156, 0.06); }
+    .sp-ico img { width: 100%; height: 100%; object-fit: contain; }
+    .sp-ico svg { width: 66%; height: 66%; }
+    .sp-name { flex: 1; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sp-kind { font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(214, 196, 160, 0.6); }
+    .sp-hint { display: none; gap: 16px; padding: 8px 18px 12px; font-size: 12px; color: rgba(233, 236, 233, 0.45); }
+    #search.has-results .sp-hint { display: flex; }
+    #search.no-match .sp-bar { box-shadow: inset 0 -2px 0 rgba(220, 90, 70, 0.35); }
+  </style>
+</head>
+<body>
+  <div id="search"></div>
+  <script type="module">
+    import { mountSearch } from '../scene/search.js';
+
+    // window.searchBridge comes from Track B's preload; in a plain browser use the mock items.
+    let bridge = window.searchBridge;
+    if (!bridge) {
+      const { mockItems } = await import('../scene/mock-items.js');
+      document.body.classList.add('preview');
+      bridge = {
+        items: async () => mockItems,
+        focus: (id) => console.info('[mock search] focus', id),
+        launch: (id) => console.info('[mock search] launch', id),
+        close: () => console.info('[mock search] close'),
+      };
+    }
+    const panel = mountSearch(document.getElementById('search'), bridge);
+    // the window is reused: start fresh each time it is shown
+    window.addEventListener('focus', () => panel.reset());
+    window.__search = panel;
+  </script>
+</body>
+</html>

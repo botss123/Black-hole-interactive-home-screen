@@ -188,8 +188,8 @@ export function createDust(shared, { count = 3000, seed = 23 } = {}) {
     orbit.set([r, R() * Math.PI * 2, z, speed], i * 4);
     const u = R();
     look.set([
-      0.7 + 1.6 * Math.pow(R(), 2.5),
-      ((disc ? 0.10 : 0.07) + 0.9 * Math.pow(u, 5)) * (r < 3.5 ? 1.6 : 1.0),
+      0.8 + 1.9 * Math.pow(R(), 2.5),
+      ((disc ? 0.10 : 0.09) + 1.1 * Math.pow(u, 5)) * (r < 3.5 ? 1.9 : 1.0),
       disc ? 1 : 0,
       R(),
     ], i * 4);

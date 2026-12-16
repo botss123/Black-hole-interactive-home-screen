@@ -289,6 +289,11 @@ export class Scene {
     this._holdLaunch = sec;
   }
 
+  /** Freeze the scene clock at scene time `sec`. */
+  holdAt(sec) {
+    this._holdAt = sec;
+  }
+
   release() {
     this._holdAt = null;
     this._holdLaunch = null;

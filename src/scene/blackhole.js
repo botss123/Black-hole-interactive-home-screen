@@ -8,9 +8,9 @@ import * as THREE from 'three';
 
 /** Visual units of the hole, in world units. */
 export const BH = {
-  rs: 0.235,          // Schwarzschild radius
+  rs: 0.265,          // Schwarzschild radius
   discIn: 2.7,        // disc inner edge, in rs
-  discOut: 7.4,       // disc outer edge, in rs
+  discOut: 7.0,       // disc outer edge, in rs
   bound: 9.0,         // tracing sphere radius, in rs
 };
 /** Apparent shadow radius (critical impact parameter), world units. */
@@ -85,6 +85,8 @@ vec4 discSample(vec3 q, vec3 dir) {
   float inner = smoothstep(uIn * 0.92, uIn * 1.06, r);
   float outer = 1.0 - smoothstep(0.55, 1.0, x);
   float prof = inner * outer * pow(1.0 - x, 0.9);
+  // a hot, crisp inner rim (the ring's bright edge)
+  float rim = exp(-pow((r - uIn * 1.1) / 0.28, 2.0));
 
   float phi = atan(q.z, q.x);
   float n = streaks(r, phi, uTime);
@@ -109,7 +111,7 @@ vec4 discSample(vec3 q, vec3 dir) {
   col = mix(col, ember, clamp((1.0 - D) * 1.2, 0.0, 0.55));
   col = mix(col, hot, clamp((D - 1.0) * 0.8, 0.0, 0.6));
 
-  float I = prof * lanes * boost;
+  float I = prof * lanes * boost + rim * 0.9 * boost;
   vec3 em = col * I * 1.35;
   float alpha = clamp(prof * (0.45 + 0.55 * n) * 1.5, 0.0, 0.92);
   return vec4(em, alpha);
