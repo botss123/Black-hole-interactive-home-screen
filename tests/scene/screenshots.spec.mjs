@@ -209,7 +209,7 @@ async function extraShots(page, width, height) {
 /** The intro (packed cluster) frame and the search window. */
 async function introAndSearch(browser, url) {
   const { page, errors } = await openScene(browser, url, { width: 1920, height: 1200 });
-  await page.evaluate(() => window.__scene.holdAt(0.7));
+  await page.evaluate(() => window.__scene.holdAt(0.35));
   await page.waitForFunction(() => window.__scene.held, null, { timeout: 60000 });
   await page.waitForTimeout(600);
   const intro = path.join(outDir, 'scene-1920-intro.png');
@@ -217,6 +217,21 @@ async function introAndSearch(browser, url) {
   console.log('saved', path.relative(root, intro));
   if (errors.length) fail(`intro: console errors:\n  ${errors.join('\n  ')}`);
   await page.close();
+
+  // a 150 %-scaled laptop: 1280x800 CSS px at DPR 1.5 (the user's 2880x1800-class panel)
+  const hi = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5 });
+  const herr = [];
+  hi.on('pageerror', (e) => herr.push(String(e)));
+  hi.on('console', (m) => { if (m.type() === 'error') herr.push(m.text()); });
+  await hi.goto(`${url}/src/scene/index.html`);
+  await hi.waitForFunction(() => window.__scene && window.__scene.introDone && window.__scene.time > 3, null, { timeout: 120000 });
+  const shown = await hi.evaluate(() => document.querySelectorAll('.star-label.on').length);
+  console.log(`150 %: ${shown} of 25 labels shown`);
+  const dprShot = path.join(outDir, 'scene-1280-dpr1.5.png');
+  await hi.screenshot({ path: dprShot });
+  console.log('saved', path.relative(root, dprShot));
+  if (herr.length) fail(`150 %: errors:\n  ${herr.join('\n  ')}`);
+  await hi.close();
 
   const sp = await browser.newPage({ viewport: { width: 900, height: 620 } });
   const serr = [];

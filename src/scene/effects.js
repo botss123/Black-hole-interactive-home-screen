@@ -181,7 +181,7 @@ export function createDust(shared, { count = 3000, seed = 23 } = {}) {
       z = (R() - 0.5) * 0.12 * r;
       speed = 0.55 * Math.pow(r / 2, -1.5);
     } else {
-      r = 0.9 + Math.pow(R(), 1.7) * 6.0;
+      r = 0.9 + Math.pow(R(), 2.3) * 6.0;      // dense, sparkly cloud tight around the core
       z = (R() - 0.5) * 1.6;
       speed = 0.05 * Math.pow(r / 2, -0.6) * (R() < 0.5 ? 1 : 0.7);
     }
@@ -189,7 +189,7 @@ export function createDust(shared, { count = 3000, seed = 23 } = {}) {
     const u = R();
     look.set([
       0.8 + 1.9 * Math.pow(R(), 2.5),
-      ((disc ? 0.10 : 0.09) + 1.1 * Math.pow(u, 5)) * (r < 3.5 ? 1.9 : 1.0),
+      ((disc ? 0.10 : 0.10) + 1.3 * Math.pow(u, 4)) * (r < 3.0 ? 2.4 : 1.0),
       disc ? 1 : 0,
       R(),
     ], i * 4);

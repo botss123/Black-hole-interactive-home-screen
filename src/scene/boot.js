@@ -16,7 +16,7 @@ let headingWanted = true;
 const updateHeading = () => {
   const show = headingAllowed && headingWanted;
   heading.hidden = !show;
-  const u = Math.min(2.2, Math.max(0.7, window.innerHeight / 1080));
+  const u = Math.min(2.2, Math.max(1, window.innerHeight / 1080));
   heading.style.setProperty('--hu', String(u));
   requestAnimationFrame(() => {
     heading.classList.toggle('on', show);
@@ -37,6 +37,9 @@ bridge.onPointer((e) => scene.pointer(e));
 bridge.onArrive(() => scene.arrive());
 bridge.onIconsHidden((hidden) => scene.setIconsHidden(hidden));
 bridge.onFocusItem((id) => scene.focusItem(id));
+// Electron only: battery saver frame cap (fps, or null to uncap)
+window.desktopExtras?.onFrameCap?.((fps) => scene.setFrameCap(fps));
+if (params.get('fps')) scene.setFrameCap(Number(params.get('fps')));
 scene.on('launch', (id) => bridge.launch(id));
 scene.on('ready', () => bridge.sceneReady());
 

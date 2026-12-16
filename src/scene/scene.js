@@ -64,6 +64,7 @@ export class Scene {
     this.spin = 0;
     this.spinVel = 0;
     this.autoSpin = 0;
+    this.frameCap = null;
     this.iconsHidden = false; // until told otherwise, clicks never launch anything
     this.hoveredId = null;
     this.introDone = false;
@@ -181,6 +182,11 @@ export class Scene {
     if (m !== 'paused') this._start();
   }
 
+  /** Battery saver: cap full-mode frames per second (null = monitor refresh). */
+  setFrameCap(fps) {
+    this.frameCap = Number.isFinite(fps) && fps > 0 ? fps : null;
+  }
+
   setIconsHidden(hidden) {
     this.iconsHidden = !!hidden;
   }
@@ -216,7 +222,8 @@ export class Scene {
     this.shared.uPixelRatio.value = dpr;
     this.shared.uUnit.value = this.unit;
     this.shared.uAspect.value = w / h;
-    this.labelLayer.style.setProperty('--u', String(this.unit));
+    // text never shrinks below its design size: CSS px already account for display scaling
+    this.labelLayer.style.setProperty('--u', String(Math.max(1, this.unit)));
     this.labels.remeasure();
     // keep the whole main system in frame on narrow windows
     const fitW = (6.8 / (w / h)) / Math.tan((CAMERA.fov / 2) * DEG);
@@ -323,8 +330,11 @@ export class Scene {
     if (!id || !this.iconsHidden) return;           // empty space, or Windows icons showing
     if (this.launch && this.time - this.launch.start < LAUNCH.settleEnd) return;
     if (!this.introDone && this.intro) return;
-    this.launch = { id, start: this.time, fired: false, failedAt: null, failPull: 0 };
+    const L = { id, start: this.time, fired: false, failedAt: null, failPull: 0 };
+    this.launch = L;
     if (this._holdLaunch != null) this._holdAt = this.time + this._holdLaunch;
+    // fire on the wall clock too, so slow frames or a pause never delay or drop the launch
+    setTimeout(() => { if (this.launch === L && !L.fired) this._fireLaunch(); }, LAUNCH_FIRE_AT * 1000);
   }
 
   _fireLaunch() {
@@ -387,8 +397,9 @@ export class Scene {
   _tick(now) {
     this._raf = 0;
     if (this.mode === 'paused') return; // nothing scheduled: zero GPU work
-    if (this.mode === 'idle') {
-      const wait = 1000 / 15 - (now - this._lastRender);
+    const cap = this.mode === 'idle' ? Math.min(15, this.frameCap || 15) : this.frameCap;
+    if (cap) {
+      const wait = 1000 / cap - (now - this._lastRender);
       if (wait > 2) {
         this._timer = setTimeout(() => { this._timer = 0; this._raf = requestAnimationFrame(this._tick); }, wait - 1);
         return;
