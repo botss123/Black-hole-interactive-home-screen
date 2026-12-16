@@ -31,6 +31,13 @@ describe('resolveAppPath', () => {
     expect(resolveAppPath('file:///etc/passwd', { root, iconDir })).toBeNull();
     expect(resolveAppPath('not a url', { root, iconDir })).toBeNull();
   });
+  it('serves aliased prefixes from another folder (three/examples, which electron-builder drops from the asar)', () => {
+    const aliases = [{ prefix: '/node_modules/three/examples/', dir: '/res/three/examples' }];
+    expect(resolveAppPath('app://bundle/node_modules/three/examples/jsm/postprocessing/UnrealBloomPass.js', { root, iconDir, aliases }))
+      .toBe(path.join('/res/three/examples', 'jsm/postprocessing/UnrealBloomPass.js'));
+    expect(resolveAppPath('app://bundle/node_modules/three/build/three.module.js', { root, iconDir, aliases }))
+      .toBe(path.join(root, 'node_modules/three/build/three.module.js'));
+  });
   it('builds icon urls', () => {
     expect(iconUrlFor('C:\\cache\\icons\\abcdef012345.png', 1234.6)).toBe('app://bundle/__icons/abcdef012345.png?v=1235');
   });
