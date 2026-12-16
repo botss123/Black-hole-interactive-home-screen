@@ -25,7 +25,7 @@
 
 ## Review Focus
 
-1. **Many or few desktop items** (0, 1, 26, 60): stars never overlap, labels never collide; main items beyond 28 spill into a third ring. Test in Task A1.
+1. **Many or few desktop items** (0, 1, 25, 60): stars never overlap, labels never collide; main items beyond 28 spill into a third ring. Test in Task A1.
 2. **A target that is gone or broken** (deleted shortcut, the OneDrive `steamapps` folder that shows a sync error): `launch` resolves `{ok:false}`, the star flickers red, nothing crashes. Tests in Task A3 and B2.
 3. **Long or unusual names** (`Sekiro™ Shadows Die Twice`, `Marvel's Spider-Man Remastered`): labels truncate with an ellipsis at 22 characters, full name on hover. Test in Task A3.
 4. **Display scaling and resolution change** (125 % / 150 %, plugging in a monitor): physical-pixel mouse positions convert to CSS pixels by the window's scale factor, and the renderer resizes. Tests in Task A2 and B2.
@@ -42,7 +42,7 @@ src/shared/contract.js           Item shape, validateItem(), event/mode names
 src/scene/index.html             import map, canvas, label layer, heading
 src/scene/boot.js                picks bridge (Electron or mock), starts Scene
 src/scene/mock-bridge.js         browser bridge: real mouse, mock items, logs launches
-src/scene/mock-items.js          the user's 26 desktop items + 60 sample apps
+src/scene/mock-items.js          the user's 25 desktop items + 60 sample apps
 src/scene/scene.js               renderer, camera rig, render loop, modes, resize
 src/scene/blackhole.js           core, accretion disc, photon ring
 src/scene/effects.js             bloom + lensing passes, dust, background stars
@@ -92,10 +92,10 @@ tests/**                         vitest files mirroring src/
     - `onFocusItem(cb: (id: string) => void)`: from search
     - `launch(id: string) -> Promise<{ok: boolean, error?: string}>`
     - `sceneReady()`: scene tells main its intro has settled (used for the static wallpaper frame)
-  - `mockItems: Item[]`: 26 `main` items with the exact labels from the spec's list (plus Recycle Bin as `recycleBin`), 60 `outer` items with plausible app names; `iconUrl: null`.
+  - `mockItems: Item[]`: 25 `main` items with the exact labels from the spec's list (Recycle Bin as `recycleBin`), 60 `outer` items with plausible app names; `iconUrl: null`.
 
-- [ ] **Step 1:** `npm init`; dev deps `vitest@5 electron@45 electron-builder@26`; deps `three@0.187 koffi@3.5 @koromix/koffi-win32-x64@3.5 uiohook-napi@1.5`. Scripts: `test` = `vitest run`, `scene` = `npx http-server -p 5173 -c-1 .` (serves the repo root so the import map can reach `node_modules/three`), `start` = `electron src/main/main.js`.
-- [ ] **Step 2: Write the failing test** `tests/shared/contract.test.js`: `validateItem(mockItems[0]).ok === true`; missing `launchTarget` gives `ok:false` with error containing `launchTarget`; `kind:'exe'` gives `ok:false`; every entry of `mockItems` validates; `mockItems.filter(i => i.priority==='main').length === 26`.
+- [ ] **Step 1:** `npm init`; dev deps `vitest@5 electron@45 electron-builder@26`; deps `three@0.187 koffi@3.5 uiohook-napi@1.5`. Scripts: `test` = `vitest run`, `scene` = `npx http-server -p 5173 -c-1 .` (serves the repo root so the import map can reach `node_modules/three`), `start` = `electron src/main/main.js`.
+- [ ] **Step 2: Write the failing test** `tests/shared/contract.test.js`: `validateItem(mockItems[0]).ok === true`; missing `launchTarget` gives `ok:false` with error containing `launchTarget`; `kind:'exe'` gives `ok:false`; every entry of `mockItems` validates; `mockItems.filter(i => i.priority==='main').length === 25`.
 - [ ] **Step 3:** Run `npm test`; expect FAIL (module not found).
 - [ ] **Step 4:** Implement `contract.js` and `mock-items.js`.
 - [ ] **Step 5:** Run `npm test`; expect PASS.
@@ -115,7 +115,7 @@ tests/**                         vitest files mirroring src/
   - `layoutStars(items: Item[], opts?: {seed?: number}) -> Array<{id, ring: number, radius: number, angle: number, height: number, size: number}>`: ring 1 and 2 hold `main` items, max 14 per ring, ring 3 takes overflow `main` items, rings 4+ hold `outer` items (max 40 per ring). Radii in world units: ring 1 = 3.2, ring 2 = 4.6, ring 3 = 5.9, outer rings start at 7.5 and step 1.1. Shell tilt 12°. `size` 1.0 for main, 0.45 for outer. Deterministic for the same items and seed; an item keeps its slot when another item is added.
   - `pickStar(point: {x,y}, projected: Array<{id, x, y, r}>, maxDist = 28) -> string|null`: nearest projected star within `max(r, maxDist)` CSS px; ties go to the larger `r`.
 
-- [ ] **Step 1: Write failing tests:** for 0, 1, 26 and 60 `main` items, no two stars in the same ring are closer than 0.9 world units; 26 main fill rings 1-2 (14 + 12); 60 main use ring 3+; outer items never land in rings 1-3; adding one item leaves every existing item's `ring` and `angle` unchanged; `pickStar` returns null 40 px away from everything, returns the nearer of two stars, prefers the larger star on a tie.
+- [ ] **Step 1: Write failing tests:** for 0, 1, 25 and 60 `main` items, no two stars in the same ring are closer than 0.9 world units; 25 main fill rings 1-2 (14 + 11); 60 main use ring 3+; outer items never land in rings 1-3; adding one item leaves every existing item's `ring` and `angle` unchanged; `pickStar` returns null 40 px away from everything, returns the nearer of two stars, prefers the larger star on a tie.
 - [ ] **Step 2:** Run `npx vitest run tests/scene`; expect FAIL.
 - [ ] **Step 3:** Implement. Stable slots: sort items by `id` hash, then assign angle by slot index within the ring.
 - [ ] **Step 4:** Run; expect PASS.
@@ -255,6 +255,6 @@ All Win32 calls go through `src/main/win32.js`, which is only `require`d on `pro
 
 - [ ] `request_computer_folder` for the folder the user shares.
 - [ ] Install: git and Node via `winget` if missing, clone the repo, `npm ci`, `npm start`; then `npm run dist:win` there and unzip into `%LOCALAPPDATA%\ReviseLabDesktop`.
-- [ ] Verify, each with output captured: `icon-helper.ps1` writes 256 px PNGs for the 26 desktop items; attachment layout reported; the scene is behind the icons; a star click opens `Discord` and `ELDEN RING`; `steamapps` shows the error flicker; Win+D, right-click desktop and drag-a-file-to-desktop still work; mode goes `paused` with a maximised window and `idle` with a windowed app; Explorer restart re-attaches; lock/unlock plays the arrival; frame times logged for 60 s in `full` (report median and 99th percentile against the panel's refresh rate).
+- [ ] Verify, each with output captured: `icon-helper.ps1` writes 256 px PNGs for the 25 desktop items; attachment layout reported; the scene is behind the icons; a star click opens `Discord` and `ELDEN RING`; `steamapps` shows the error flicker; Win+D, right-click desktop and drag-a-file-to-desktop still work; mode goes `paused` with a maximised window and `idle` with a windowed app; Explorer restart re-attaches; lock/unlock plays the arrival; frame times logged for 60 s in `full` (report median and 99th percentile against the panel's refresh rate).
 - [ ] Turn on Start with Windows, hide desktop icons, reboot test (user signs back in), confirm it is there on unlock.
 - [ ] Commit fixes; push.

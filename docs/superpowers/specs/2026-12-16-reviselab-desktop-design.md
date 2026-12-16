@@ -33,7 +33,7 @@ Screenshots: see `docs/reference/reviselab-home-*.png`; the user's desktop: `doc
    slightly tilted so the gold ring reads as a near edge-on disc with its light arching over
    the top of the core, like a film shot), rendered sharp at the screen's native resolution
    up to 4K.
-2. Every item on the user's Windows desktop is a main star (26 today, see list below).
+2. Every item on the user's Windows desktop is a main star (25 today, see list below).
    Every other installed app is a smaller star further out.
 3. Clicking a star opens that app/file/folder, with a striking animation.
 4. Smooth: holds the monitor's refresh rate on the user's laptop; never takes GPU time from a
