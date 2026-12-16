@@ -137,6 +137,11 @@ The user picked A.
   side of the disc arches over the top and stars bend near the edge.
 - Stars: 4-point cross flares like the site, soft halo, some tinted blue/violet. Hover: the
   star brightens, its flare grows, the app icon and name appear beside it.
+- Star layout (builder's call, matches the settled reference): only the gold disc is seen at the
+  low angle. The stars sit on their own near face-on shells (tilted about 10 to 15 degrees, not
+  in the disc plane), so they spread over a round area around the core like the site, never
+  pass in front of the core, and their labels and click targets don't pile up. Click detection
+  uses the star's final on-screen position after lensing.
 - Dust, faint orbit arcs, distant star field with slight parallax, soft bloom, film grain.
 - Intro on start-up: the site's collapse-then-spread animation.
 - Click: the star is pulled along a curving path into the disc, the photon ring flashes, a
@@ -154,6 +159,22 @@ The user picked A.
   is maximised on the primary monitor, the desktop is fully covered, or the screen is locked.
   Resume instantly when uncovered.
 - Frame cap at the monitor's refresh rate; optional 30 fps cap on battery (tray toggle).
+- Builder's call: full speed only while the desktop is focused or the cursor is over the
+  desktop. While any other app is in front (including a windowed game that isn't maximised),
+  the scene drops to a slow idle (about 15 fps, lensing and bloom off), so a game running in
+  a window never competes with it.
+- Builder's call: the global mouse hook is installed only while the cursor is over the
+  desktop, and removed otherwise, so it adds no input lag to games.
+- If the hardware can't hold both: stars, icons and labels always stay at native sharpness;
+  only the effects (bloom, lensing, dust) drop resolution.
+
+### Clicks when Windows icons are showing, and right-click (builder's call)
+
+- Star clicks work only while Windows' own desktop icons are hidden. With them showing, the
+  scene still animates but stars don't open anything, so a click can never open two things.
+- Right-click on a star shows a small ReviseLab-style menu (Open, Open file location,
+  Rename, Delete, Properties) and blocks the desktop menu for that click only. Right-click on
+  empty space still shows the normal Windows desktop menu.
 
 ### Tray menu
 
