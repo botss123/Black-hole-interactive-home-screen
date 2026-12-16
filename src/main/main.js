@@ -490,7 +490,12 @@ async function start() {
   S.iconDir = path.join(S.userData, 'icons');
   log(`settings: ${JSON.stringify(S.settings)}`);
 
-  protocol.handle(APP_SCHEME, createAppProtocolHandler({ root: ROOT, iconDir: S.iconDir, log }));
+  // electron-builder always drops node_modules/*/examples from the asar, so the packaged app
+  // ships three's examples/jsm as an extra resource (see package.json build.extraResources).
+  const aliases = app.isPackaged
+    ? [{ prefix: '/node_modules/three/examples/', dir: path.join(process.resourcesPath, 'three', 'examples') }]
+    : [];
+  protocol.handle(APP_SCHEME, createAppProtocolHandler({ root: ROOT, iconDir: S.iconDir, aliases, log }));
 
   S.win32 = initWin32();
   refreshDisplayCache();

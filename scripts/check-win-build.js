@@ -11,12 +11,34 @@ const required = [
   path.join(unpacked, 'node_modules', 'uiohook-napi', 'prebuilds', 'win32-x64', 'uiohook-napi.node'),
   path.join(unpacked, 'src', 'main', 'items', 'icon-helper.ps1'),
   path.join(res, 'app.asar'),
+  path.join(res, 'three', 'examples', 'jsm', 'postprocessing', 'UnrealBloomPass.js'),
+];
+// Files that must be inside app.asar (three.module.js imports ./three.core.js).
+const inAsar = [
+  '/node_modules/three/build/three.module.js',
+  '/node_modules/three/build/three.core.js',
+  '/src/scene/index.html',
+  '/src/shared/contract.js',
+  '/src/shared/package.json',
+  '/src/main/main.js',
+  '/node_modules/node-gyp-build/index.js',
 ];
 let ok = true;
 for (const f of required) {
   const there = fs.existsSync(f);
   console.log(`${there ? 'ok     ' : 'MISSING'} ${path.relative(path.join(__dirname, '..'), f)}`);
   ok &&= there;
+}
+try {
+  const listed = new Set(require('@electron/asar').listPackage(path.join(res, 'app.asar')).map((f) => f.replace(/\\/g, '/')));
+  for (const f of inAsar) {
+    const there = listed.has(f);
+    console.log(`${there ? 'ok     ' : 'MISSING'} app.asar${f}`);
+    ok &&= there;
+  }
+} catch (e) {
+  console.log(`could not list app.asar: ${e.message}`);
+  ok = false;
 }
 // PE check: a Windows DLL starts with "MZ"
 for (const f of required.slice(0, 2)) {

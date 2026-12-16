@@ -32,9 +32,10 @@ describe('resolveAppPath', () => {
     expect(resolveAppPath('not a url', { root, iconDir })).toBeNull();
   });
   it('serves aliased prefixes from another folder (three/examples, which electron-builder drops from the asar)', () => {
-    const aliases = [{ prefix: '/node_modules/three/examples/', dir: '/res/three/examples' }];
+    const resDir = path.resolve(os.tmpdir(), 'res', 'three', 'examples');
+    const aliases = [{ prefix: '/node_modules/three/examples/', dir: resDir }];
     expect(resolveAppPath('app://bundle/node_modules/three/examples/jsm/postprocessing/UnrealBloomPass.js', { root, iconDir, aliases }))
-      .toBe(path.join('/res/three/examples', 'jsm/postprocessing/UnrealBloomPass.js'));
+      .toBe(path.join(resDir, 'jsm/postprocessing/UnrealBloomPass.js'));
     expect(resolveAppPath('app://bundle/node_modules/three/build/three.module.js', { root, iconDir, aliases }))
       .toBe(path.join(root, 'node_modules/three/build/three.module.js'));
   });

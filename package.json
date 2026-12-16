@@ -34,7 +34,6 @@
       "src/shared/**/*",
       "src/scene/**/*",
       "src/search/**/*",
-      "node_modules/three/examples/jsm/**/*",
       "!**/*.map",
       "!node_modules/three/src/**",
       "!node_modules/koffi/doc/**",
@@ -61,6 +60,15 @@
         }
       ],
       "signAndEditExecutable": false
-    }
+    },
+    "extraResources": [
+      {
+        "from": "node_modules/three/examples/jsm",
+        "to": "three/examples/jsm",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ]
   }
 }

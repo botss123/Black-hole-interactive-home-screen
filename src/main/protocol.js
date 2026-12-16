@@ -42,7 +42,7 @@ const inside = (dir, p) => {
 };
 
 /** @returns {string|null} absolute file path, or null if the URL is not ours or escapes its folder. */
-function resolveAppPath(url, { root, iconDir }) {
+function resolveAppPath(url, { root, iconDir, aliases = [] }) {
   let u;
   try { u = new URL(url); } catch { return null; }
   if (u.protocol !== `${APP_SCHEME}:` || u.host !== APP_HOST) return null;
@@ -55,6 +55,11 @@ function resolveAppPath(url, { root, iconDir }) {
     if (!/^[0-9a-f]{12}\.png$/.test(name)) return null;
     return path.join(iconDir, name);
   }
+  for (const a of aliases) {
+    if (!pathname.startsWith(a.prefix)) continue;
+    const ap = path.resolve(a.dir, '.' + pathname.slice(a.prefix.length - 1));
+    return inside(path.resolve(a.dir), ap) ? ap : null;
+  }
   const p = path.resolve(root, '.' + pathname);
   return inside(path.resolve(root), p) ? p : null;
 }
@@ -62,9 +67,9 @@ function resolveAppPath(url, { root, iconDir }) {
 const iconUrlFor = (file, mtimeMs) => `${APP_ORIGIN}${ICON_PREFIX}${path.win32.basename(file)}?v=${Math.round(mtimeMs)}`;
 
 /** Handler for protocol.handle('app', ...). Works for files inside app.asar (Electron's fs reads them). */
-function createAppProtocolHandler({ root, iconDir, readFile = fs.promises.readFile, log = () => {} }) {
+function createAppProtocolHandler({ root, iconDir, aliases = [], readFile = fs.promises.readFile, log = () => {} }) {
   return async (request) => {
-    const file = resolveAppPath(request.url, { root, iconDir });
+    const file = resolveAppPath(request.url, { root, iconDir, aliases });
     if (!file) {
       log(`protocol: refused ${request.url}`);
       return new Response('Not found', { status: 404 });
