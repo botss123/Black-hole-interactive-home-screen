@@ -198,9 +198,10 @@ The user picked A.
 
 - Star clicks work only while Windows' own desktop icons are hidden. With them showing, the
   scene still animates but stars don't open anything, so a click can never open two things.
-- Right-click on a star shows a small ReviseLab-style menu (Open, Open file location,
-  Rename, Delete, Properties) and blocks the desktop menu for that click only. Right-click on
-  empty space still shows the normal Windows desktop menu.
+- Right-click on a star does nothing in v1. (A star menu with Open file location, Rename,
+  Delete and Properties needs a native hook that can block the desktop's own menu, which can
+  stall input if it misbehaves; deferred to a later version.) Right-click on empty space shows
+  the normal Windows desktop menu.
 
 ### Tray menu
 
