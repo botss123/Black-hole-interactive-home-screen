@@ -34,7 +34,22 @@ describe('readWindowState', () => {
     const { w, me } = setup();
     expect(readWindowState(w, { ownHwnds: [me] })).toEqual({
       locked: false, fullscreenApp: false, maximisedOnPrimary: false, desktopCovered: false, foregroundIsDesktop: true,
+      pausedBy: null,
     });
+  });
+
+  it('names the window that pauses the scene, so the log shows which app or overlay did it', () => {
+    const { w, me } = setup();
+    const cover = w.add({ cls: 'AMDOverlayThing', rect: { left: -8, top: -8, right: 2888, bottom: 1760 } });
+    expect(readWindowState(w, { ownHwnds: [me] }).pausedBy).toBe('covers desktop: AMDOverlayThing');
+    w.destroy(cover);
+    w.add({ cls: 'Notepad', zoomed: true });
+    expect(readWindowState(w, { ownHwnds: [me] }).pausedBy).toBe('maximised: Notepad');
+    w.quns = 3;
+    expect(readWindowState(w, { ownHwnds: [me] }).pausedBy).toBe('notification state 3');
+    w.quns = 5;
+    w.foreground = w.add({ cls: 'UnityWndClass', rect: { left: 0, top: 0, right: 2880, bottom: 1800 } });
+    expect(readWindowState(w, { ownHwnds: [me] }).pausedBy).toBe('full-screen: UnityWndClass');
   });
 
   it('a normal window in front is not the desktop', () => {

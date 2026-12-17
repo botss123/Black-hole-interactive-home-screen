@@ -119,8 +119,11 @@ function createPointerForwarder({
   };
   const onWheel = (e) => {
     if (e.direction !== undefined && e.direction !== WHEEL_VERTICAL) return;
+    // Precision touchpads send small deltas: libuiohook reports rotation 0 until a whole notch
+    // (120) adds up. Forwarding those as wheel events would zoom the scene the wrong way.
+    if (!e.rotation) return;
     if (!at(e.x, e.y)) return;
-    emit('wheel', e, 0, (e.rotation || 0) * 100); // libuiohook: positive = towards the user = scroll down
+    emit('wheel', e, 0, e.rotation * 100); // libuiohook: positive = towards the user = scroll down
   };
 
   return {

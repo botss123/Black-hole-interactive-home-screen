@@ -104,6 +104,36 @@ describe('watchAttachment', () => {
   });
 });
 
+describe('watchAttachment when Explorer hides our parent', () => {
+  it('re-attaches once when the parent WorkerW is hidden (e.g. after a wallpaper change), not on every tick', async () => {
+    vi.useFakeTimers();
+    try {
+      const w = createFakeWin32();
+      addDesktop(w, 'classic');
+      const me = w.add({ cls: 'Chrome_WidgetWin_1' });
+      const first = attachToDesktop(me, w);
+      expect(first.ok).toBe(true);
+      const reattach = vi.fn(() => attachToDesktop(me, w));
+      const stop = watchAttachment(me, w, reattach, 2000);
+      await vi.advanceTimersByTimeAsync(4000);
+      expect(reattach).not.toHaveBeenCalled();
+      w.wins.get(first.parent).visible = false;
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(reattach).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(10000); // still hidden: no re-attach loop
+      expect(reattach).toHaveBeenCalledTimes(1);
+      w.wins.get(first.parent).visible = true;
+      await vi.advanceTimersByTimeAsync(2000);
+      w.wins.get(first.parent).visible = false;
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(reattach).toHaveBeenCalledTimes(2);
+      stop();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe('desktop icons', () => {
   it('reads the list view visibility on both layouts', () => {
     for (const layout of ['24H2', 'classic']) {

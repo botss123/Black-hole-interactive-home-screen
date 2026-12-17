@@ -234,6 +234,7 @@ export class Scene {
   /** Bridge pointer event: {type, x, y, button, deltaY}, CSS px relative to the window. */
   pointer(e) {
     if (e.type === 'wheel') {
+      if (!e.deltaY) return; // no direction: leave the zoom alone
       this.zoomTarget = Math.min(1.12, Math.max(0.88, this.zoomTarget * (e.deltaY > 0 ? 1.04 : 1 / 1.04)));
       return;
     }

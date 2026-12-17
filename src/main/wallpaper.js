@@ -117,13 +117,22 @@ function sendToBottom(hwnd, win32, { log = () => {} } = {}) {
 function watchAttachment(hwnd, win32, reattach, intervalMs = 2000, { log = () => {} } = {}) {
   let parent = win32.getAncestor(hwnd, GA_PARENT);
   let busy = false;
+  let hiddenHandled = false; // re-attach once per hide, never in a loop
   const timer = setInterval(async () => {
     if (busy) return;
     try {
       if (!win32.isWindow(hwnd)) return; // our window itself is gone: main recreates it
       const current = win32.getAncestor(hwnd, GA_PARENT);
-      if (win32.isWindow(parent) && current === parent) return;
-      log(`wallpaper: parent ${hex(parent)} gone or changed (now ${hex(current)}), re-attaching`);
+      if (win32.isWindow(parent) && current === parent) {
+        // Explorer can hide the wallpaper WorkerW (e.g. after the wallpaper changes), which
+        // hides us with it. Asking for the WorkerW again (0x052C) makes Explorer show it.
+        if (win32.isWindowVisible(parent)) { hiddenHandled = false; return; }
+        if (hiddenHandled) return;
+        hiddenHandled = true;
+        log(`wallpaper: parent ${hex(parent)} is hidden, re-attaching`);
+      } else {
+        log(`wallpaper: parent ${hex(parent)} gone or changed (now ${hex(current)}), re-attaching`);
+      }
       busy = true;
       const r = await reattach();
       parent = (r && r.parent) || win32.getAncestor(hwnd, GA_PARENT);

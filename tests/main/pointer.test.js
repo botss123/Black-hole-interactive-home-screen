@@ -79,6 +79,8 @@ describe('createPointerForwarder', () => {
     uiohook.emit('mousedown', { x: 10, y: 20, button: 3 });
     uiohook.emit('wheel', { x: 10, y: 20, rotation: 1, direction: 3 });
     uiohook.emit('wheel', { x: 10, y: 20, rotation: 2, direction: 4 }); // horizontal: ignored
+    // Precision touchpads send small deltas: libuiohook reports rotation 0 until a full notch adds up.
+    uiohook.emit('wheel', { x: 10, y: 20, rotation: 0, direction: 3 });
     expect(send.mock.calls.map((c) => c[0])).toEqual([
       { type: 'down', x: 10, y: 20, button: 0, deltaY: 0 },
       { type: 'up', x: 10, y: 20, button: 0, deltaY: 0 },

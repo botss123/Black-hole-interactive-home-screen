@@ -46,26 +46,42 @@ function readWindowState(win32, { ownHwnds = [] } = {}) {
   const fgClass = fgRoot ? win32.getClassName(fgRoot) : '';
   const foregroundIsDesktop = !!fgRoot && (own.has(fgRoot) || own.has(fg) || DESKTOP_CLASSES.has(fgClass));
 
+  // pausedBy names what pauses the scene (for the log only), so a wrong pause on the laptop
+  // points straight at the window class to add to the ignore lists.
+  let pausedBy = null;
   let fullscreenApp = QUNS_FULLSCREEN.has(quns);
+  if (fullscreenApp) pausedBy = `notification state ${quns}`;
   if (!fullscreenApp && fgRoot && !foregroundIsDesktop && !SHELL_CLASSES.has(fgClass)) {
     // Borderless full-screen games often do not change the notification state.
     fullscreenApp = win32.monitorFromWindow(fgRoot) === primary.handle && covers(win32.getWindowRect(fgRoot), primary.monitor);
+    if (fullscreenApp) pausedBy = `full-screen: ${fgClass}`;
   }
 
   let maximisedOnPrimary = false;
   let desktopCovered = false;
+  let coveredBy = null;
   for (const h of win32.enumTopLevel()) {
     if (own.has(h) || !win32.isWindowVisible(h)) continue;
-    if (SHELL_CLASSES.has(win32.getClassName(h))) continue;
+    const cls = win32.getClassName(h);
+    if (SHELL_CLASSES.has(cls)) continue;
     if (win32.isIconic(h) || win32.isCloaked(h)) continue;
     if (win32.getExStyle(h) & IGNORED_EX) continue;
     if (win32.monitorFromWindow(h) !== primary.handle) continue;
-    if (win32.isZoomed(h)) maximisedOnPrimary = true;
-    else if (covers(win32.getWindowRect(h), primary.work)) desktopCovered = true;
-    if (maximisedOnPrimary) break;
+    if (win32.isZoomed(h)) {
+      maximisedOnPrimary = true;
+      if (!pausedBy) pausedBy = `maximised: ${cls}`;
+      break;
+    }
+    if (!desktopCovered && covers(win32.getWindowRect(h), primary.work)) {
+      desktopCovered = true;
+      coveredBy = `covers desktop: ${cls}`;
+    }
   }
+  if (!pausedBy) pausedBy = coveredBy;
 
-  return { locked: quns === QUNS_NOT_PRESENT, fullscreenApp, maximisedOnPrimary, desktopCovered, foregroundIsDesktop };
+  return {
+    locked: quns === QUNS_NOT_PRESENT, fullscreenApp, maximisedOnPrimary, desktopCovered, foregroundIsDesktop, pausedBy,
+  };
 }
 
 /**
