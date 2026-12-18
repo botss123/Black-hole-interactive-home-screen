@@ -25,59 +25,79 @@ html, body {
 }
 .star-label.on { opacity: 1; }
 
+/* Frosted grey glass, shared by the hover card and the heading panel: a light tint with a
+   diagonal sheen, a thin bright edge, a top highlight and a strong blur of the scene behind. */
+:root {
+  --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.07)),
+    rgba(34, 36, 40, 0.42);
+  --glass-edge: rgba(255, 255, 255, 0.17);
+  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --glass-blur: blur(22px) saturate(150%);
+}
+
 .star-card {
   position: absolute; left: 0; top: 0;
   display: flex; align-items: center; gap: calc(12px * var(--u));
-  padding: calc(10px * var(--u)) calc(16px * var(--u)) calc(10px * var(--u)) calc(10px * var(--u));
-  border-radius: calc(14px * var(--u));
-  background: rgba(12, 16, 14, 0.72);
-  border: 1px solid rgba(243, 215, 156, 0.16);
-  box-shadow: 0 calc(10px * var(--u)) calc(30px * var(--u)) rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(10px);
+  padding: calc(10px * var(--u)) calc(18px * var(--u)) calc(10px * var(--u)) calc(10px * var(--u));
+  border-radius: calc(18px * var(--u));
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shine), 0 calc(14px * var(--u)) calc(34px * var(--u)) rgba(0, 0, 0, 0.5);
+  backdrop-filter: var(--glass-blur);
   opacity: 0;
-  transition: opacity 180ms ease;
+  /* JS moves the card with `transform`; `translate` is separate, so the card can rise as it appears */
+  translate: 0 calc(6px * var(--u));
+  transition: opacity 180ms ease, translate 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
   will-change: transform, opacity;
   max-width: calc(340px * var(--u));
 }
-.star-card.on { opacity: 1; }
+.star-card.on { opacity: 1; translate: 0 0; }
 .star-card-icon {
   width: calc(48px * var(--u)); height: calc(48px * var(--u)); flex: none;
   display: grid; place-items: center;
-  color: #e3bf7e;
-  border-radius: calc(10px * var(--u));
-  background: rgba(243, 215, 156, 0.06);
+  color: rgba(244, 245, 247, 0.9);
+  border-radius: calc(13px * var(--u));
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 .star-card-icon img { width: 100%; height: 100%; object-fit: contain; image-rendering: auto; }
 .star-card-icon svg { width: 62%; height: 62%; }
 .star-card-name {
-  font-size: calc(15px * var(--u)); font-weight: 600; color: #f1f3ef;
+  font-size: calc(15px * var(--u)); font-weight: 600; color: #ffffff;
   letter-spacing: -0.005em; line-height: 1.25;
 }
 .star-card-kind {
   margin-top: calc(2px * var(--u));
   font-size: calc(11px * var(--u)); letter-spacing: 0.14em; text-transform: uppercase;
-  color: rgba(214, 196, 160, 0.62);
+  color: rgba(255, 255, 255, 0.58);
 }
 
 /* heading, in the site's style */
 #heading {
   position: fixed;
-  left: calc(32px * var(--hu, 1)); top: calc(96px * var(--hu, 1));
+  left: calc(24px * var(--hu, 1)); top: calc(80px * var(--hu, 1));
+  padding: calc(18px * var(--hu, 1)) calc(26px * var(--hu, 1)) calc(18px * var(--hu, 1)) calc(24px * var(--hu, 1));
+  border-radius: calc(22px * var(--hu, 1));
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shine), 0 calc(18px * var(--hu, 1)) calc(44px * var(--hu, 1)) rgba(0, 0, 0, 0.45);
+  backdrop-filter: var(--glass-blur);
   pointer-events: none;
-  opacity: 0; transition: opacity 600ms ease 300ms;
+  opacity: 0; translate: 0 calc(8px * var(--hu, 1));
+  transition: opacity 600ms ease 300ms, translate 700ms cubic-bezier(0.2, 0.8, 0.2, 1) 300ms;
 }
-#heading.on { opacity: 1; }
+#heading.on { opacity: 1; translate: 0 0; }
 #heading[hidden] { display: none; }
 #heading .eyebrow {
   font-size: calc(11px * var(--hu, 1)); letter-spacing: 0.26em; text-transform: uppercase;
-  color: rgba(214, 220, 214, 0.62);
+  color: rgba(255, 255, 255, 0.6);
 }
 #heading h1 {
   margin: calc(10px * var(--hu, 1)) 0 0;
   font-size: calc(38px * var(--hu, 1)); font-weight: 700; letter-spacing: -0.025em; line-height: 1.1;
-  color: #f4f5f2;
+  color: #ffffff;
 }
 #heading .counts {
   margin: calc(12px * var(--hu, 1)) 0 0;
-  font-size: calc(14px * var(--hu, 1)); color: rgba(214, 220, 214, 0.6);
+  font-size: calc(14px * var(--hu, 1)); color: rgba(255, 255, 255, 0.62);
 }
